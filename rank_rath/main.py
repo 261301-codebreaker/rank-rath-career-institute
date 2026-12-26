@@ -16,8 +16,8 @@ if "is_admin" not in st.session_state:
 
 st.markdown("""
 <style>
-#MainMenu, footer, header {visibility: hidden;}
-.block-container { padding-top: 0.5rem !important; max-width: 100% !important; }
+#MainMenu, footer {visibility: hidden;}
+.block-container { padding-top: 1rem !important; max-width: 100% !important; }
 .stApp { background-color: #f9fced !important; color: #111827 !important; }
 [data-testid="stSidebar"] { background-color: #eef7c8 !important; border-right: 2px solid #a3e635; }
 h1, h2, h3, h4, p, span, label, div, [data-testid="stSidebarNav"] span, .stTabs [data-baseweb="tab"] p { color: #111827 !important; }
@@ -44,17 +44,21 @@ if os.path.exists(logo_path):
 if st.session_state.is_admin:
     st.success("🔓 **Admin Mode Active:** PDF Uploaders, Banner Manager & Notice Board Editor are unlocked across all pages.")
 
-# 2. TOP ACTION BUTTONS
+# 2. TOP ACTION BUTTONS (WITH STUDENT LOGIN RIGHT AT THE TOP)
 inst_phone = st.secrets.get("INSTITUTE_PHONE", "+910000000000")
 inst_wa = st.secrets.get("INSTITUTE_WHATSAPP", "910000000000")
 
-c1, c2, c3 = st.columns(3)
+c1, c2, c3, c4 = st.columns(4)
 with c1:
+    stu_label = f"🎓 {st.session_state['student_name']}" if st.session_state.get("student_phone") else "🔐 Student Login / Register"
+    if st.button(stu_label, use_container_width=True, type="primary"):
+        st.switch_page("pages/12_Student_Login.py")
+with c2:
     if st.button("📝 Admission Enquiry", use_container_width=True, type="primary"):
         st.switch_page("pages/8_Admission_Enquiry.py")
-with c2:
-    st.link_button("💬 WhatsApp Us", f"https://wa.me{inst_wa}", use_container_width=True)
 with c3:
+    st.link_button("💬 WhatsApp Us", f"https://wa.me{inst_wa}", use_container_width=True)
+with c4:
     st.link_button("📞 Call Now", f"tel:{inst_phone}", use_container_width=True)
 
 st.divider()
