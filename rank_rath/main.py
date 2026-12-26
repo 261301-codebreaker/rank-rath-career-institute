@@ -5,6 +5,11 @@ from datetime import datetime
 
 st.set_page_config(page_title="RANK RATH Career Institute | Home", page_icon="🎓", layout="wide")
 
+# Point directly to rank_rath/assets/ regardless of where Streamlit runs from
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+ASSETS_DIR = os.path.join(BASE_DIR, "assets")
+os.makedirs(ASSETS_DIR, exist_ok=True)
+
 # Initialize Admin Session State
 if "is_admin" not in st.session_state:
     st.session_state.is_admin = False
@@ -25,8 +30,11 @@ h1, h2, h3, h4, p, span, label, div, [data-testid="stSidebarNav"] span, .stTabs 
 </style>
 """, unsafe_allow_html=True)
 
-# 1. FULL-WIDTH LOGO (Supports both logo.jpg and logo.png)
-logo_path = "assets/logo.jpg" if os.path.exists("assets/logo.jpg") else "assets/logo.png"
+# 1. FULL-WIDTH LOGO (Supports both logo.png and logo.jpg)
+logo_path = os.path.join(ASSETS_DIR, "logo.png")
+if not os.path.exists(logo_path):
+    logo_path = os.path.join(ASSETS_DIR, "logo.jpg")
+
 if os.path.exists(logo_path):
     ext = logo_path.split(".")[-1]
     b64_logo = base64.b64encode(open(logo_path, "rb").read()).decode()
@@ -37,14 +45,17 @@ if st.session_state.is_admin:
     st.success("🔓 **Admin Mode Active:** PDF Uploaders, Banner Manager & Notice Board Editor are unlocked across all pages.")
 
 # 2. TOP ACTION BUTTONS
+inst_phone = st.secrets.get("INSTITUTE_PHONE", "+910000000000")
+inst_wa = st.secrets.get("INSTITUTE_WHATSAPP", "910000000000")
+
 c1, c2, c3 = st.columns(3)
 with c1:
     if st.button("📝 Admission Enquiry", use_container_width=True, type="primary"):
         st.switch_page("pages/8_Admission_Enquiry.py")
 with c2:
-    st.link_button("💬 WhatsApp Us", "https://wa.me", use_container_width=True)
+    st.link_button("💬 WhatsApp Us", f"https://wa.me{inst_wa}", use_container_width=True)
 with c3:
-    st.link_button("📞 Call Now", "tel:+910000000000", use_container_width=True)
+    st.link_button("📞 Call Now", f"tel:{inst_phone}", use_container_width=True)
 
 st.divider()
 
@@ -53,20 +64,19 @@ if st.session_state.is_admin:
     with st.expander("🖼️ [Admin] Upload / Manage Sliding Banner Photos"):
         uploaded_slides = st.file_uploader("Upload up to 3 banner images", type=["png", "jpg", "jpeg"], accept_multiple_files=True)
         if uploaded_slides:
-            os.makedirs("assets", exist_ok=True)
             for i, f in enumerate(uploaded_slides[:3], start=1):
-                with open(f"assets/slide_{i}.png", "wb") as out:
+                with open(os.path.join(ASSETS_DIR, f"slide_{i}.png"), "wb") as out:
                     out.write(f.getbuffer())
             st.success("✅ Banner photos updated!")
 
 slides_html = []
 for i in range(1, 4):
-    p = f"assets/slide_{i}.png"
+    p = os.path.join(ASSETS_DIR, f"slide_{i}.png")
     if os.path.exists(p):
         b64 = base64.b64encode(open(p, "rb").read()).decode()
         slides_html.append(f'<div class="slide"><img src="data:image/png;base64,{b64}"/></div>')
     else:
-        slides_html.append(f'<div class="slide"><h2>🎓 RANK RATH Career Institute</h2><p>IIT-JEE • NEET-UG • Foundation (Classes 8th–10th)</p></div>')
+        slides_html.append('<div class="slide"><h2>🎓 RANK RATH Career Institute</h2><p>IIT-JEE • NEET-UG • Foundation (Classes 8th–10th)</p></div>')
 
 components.html(f"""
 <style>
@@ -110,7 +120,7 @@ st.divider()
 
 # 5. LIVE NOTICE BOARD RIGHT ON MAIN PAGE
 st.subheader("📢 Latest Notice Board")
-notices_file = "assets/notices.json"
+notices_file = os.path.join(ASSETS_DIR, "notices.json")
 notices = json.load(open(notices_file)) if os.path.exists(notices_file) else []
 
 if notices:
