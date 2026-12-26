@@ -54,14 +54,16 @@ h1, h2, h3, h4, p, li, span, label, div,
 </style>
 """, unsafe_allow_html=True)
 
-# Helper to find either .jpg, .jpeg, or .png inside assets/
+# Point directly to rank_rath/assets/ regardless of where Streamlit runs from
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
 def get_photo_html(base_name, teacher_name):
-    for ext in ["jpg", "jpeg", "png"]:
-        path = f"assets/{base_name}.{ext}"
+    for ext in ["png", "jpg", "jpeg"]:
+        path = os.path.join(BASE_DIR, "assets", f"{base_name}.{ext}")
         if os.path.exists(path):
             b64 = base64.b64encode(open(path, "rb").read()).decode()
             return f'<img src="data:image/{ext};base64,{b64}" style="width:100%; max-width:240px; height:270px; object-fit:cover; border-radius:14px; border:3px solid #65a30d; display:block; margin:auto;" />'
-    return f'<div style="width:100%; max-width:240px; height:270px; border:2px dashed #65a30d; border-radius:14px; display:flex; align-items:center; justify-content:center; text-align:center; padding:15px; margin:auto; background:#f8fafc;">📸 Save photo as<br><b>assets/{base_name}.jpg</b></div>'
+    return f'<div style="width:100%; max-width:240px; height:270px; border:2px dashed #65a30d; border-radius:14px; display:flex; align-items:center; justify-content:center; text-align:center; padding:15px; margin:auto; background:#f8fafc;">📸 Save photo as<br><b>assets/{base_name}.png</b></div>'
 
 # 1. HEADER & INTRO
 st.title("👨‍🏫 Our Faculty")
